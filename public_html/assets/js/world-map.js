@@ -26,7 +26,13 @@
     document.getElementById('region-nation').textContent=String(props.nation||name);
     document.getElementById('region-acres').textContent=props.acres?`${Number(props.acres).toLocaleString('en-US')} acres`:'Not recorded';
     document.getElementById('region-government').textContent=String(props.government||'Unconfigured');
-    const link=document.getElementById('region-open');if(link && Number.isSafeInteger(Number(props.nation_id)) && Number(props.nation_id)>0)link.href=`index.php?r=nation&id=${Number(props.nation_id)}`;
+    const link=document.getElementById('region-open');
+    if(link){
+      const id=Number(props.nation_id);
+      const linked=Number.isSafeInteger(id)&&id>0;
+      if(linked){link.href=`index.php?r=nation&id=${id}`;link.hidden=false;}
+      else{link.removeAttribute('href');link.hidden=true;}
+    }
     tooltip.textContent=name;tooltip.hidden=false;
  };
  let map;
