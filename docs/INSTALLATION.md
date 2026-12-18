@@ -77,3 +77,7 @@ The checked-in source intentionally omits `sovara_private/INSTALL_KEY.txt`, `sov
 ## Website Studio updates
 
 If this is an upgrade to an already installed version, do **not** run the installer again. Apply `docs/MIGRATIONS/002_SITE_STUDIO.sql` after backing up the database, then deploy the changed application files. See `docs/SITE_STUDIO.md`.
+
+## Command Center module
+
+A new owner dashboard has been prepared with Sovara-specific statistics, navigation, player role management and player reports. See `docs/COMMAND_CENTER.md`. New installations receive `community_reports` through `schema.sql`; existing installations must apply `docs/MIGRATIONS/003_COMMAND_CENTER.sql` after a database backup. Upload only the `public_html` contents to the webroot, never the unrelated reference admin templates in the repository root.

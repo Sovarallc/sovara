@@ -19,7 +19,8 @@ function anchor_button(string $text,string $r,string $style='btn gold'): string 
 <link rel="icon" type="image/svg+xml" href="assets/img/sovara-mark.svg">
 <link rel="stylesheet" href="assets/css/app.css?v=<?=e((string)(@filemtime(APP_PUBLIC.'/assets/css/app.css')?:1))?>">
 <style>:root{--bg:<?=e(studio_theme_value('bg','#061522'))?>;--panel:<?=e(studio_theme_value('panel','#0a2033'))?>;--gold:<?=e(studio_theme_value('gold','#d8b46d'))?>;--ivory:<?=e(studio_theme_value('ivory','#f5edda'))?>;--teal:<?=e(studio_theme_value('teal','#6dc5a7'))?>}</style>
-</head><body>
+<?php if($route==='admin'):?><link rel="stylesheet" href="assets/css/admin-console.css?v=<?=e((string)(@filemtime(APP_PUBLIC.'/assets/css/admin-console.css')?:1))?>"><?php endif; ?>
+</head><body class="<?=$route==='admin'?'scc-mode':''?>">
 <div class="app-shell">
  <header class="masthead">
   <a class="brand" href="<?=e(route_url('home'))?>"><img src="<?=e(setting('brand_logo_path','assets/img/sovara-mark.svg'))?>" width="55" height="55" alt="Sovara emblem"><span class="brand-type"><strong>SOVARA</strong><small>EMPIRE OF THE GLOBE</small></span></a>
@@ -49,8 +50,9 @@ function anchor_button(string $text,string $r,string $style='btn gold'): string 
    <?php require APP_PRIVATE.'/views/pages.php'; ?>
   </main>
  </div>
- <footer class="site-footer"><span>© <?=date('Y')?> SOVARA · Empire of the Globe</span><span>Founding release · Features expand over time</span><span><a href="<?=e(route_url('about'))?>">About</a> · <a href="<?=e(route_url('privacy'))?>">Privacy</a> · <a href="<?=e(route_url('terms'))?>">Terms</a> · <a href="<?=e(route_url('safety'))?>">Safety</a></span></footer>
+ <footer class="site-footer"><span>© <?=date('Y')?> SOVARA · Empire of the Globe</span><span>Founding release · Features expand over time</span><span><a href="<?=e(route_url('about'))?>">About</a> · <a href="<?=e(route_url('privacy'))?>">Privacy</a> · <a href="<?=e(route_url('terms'))?>">Terms</a> · <a href="<?=e(route_url('safety'))?>">Safety</a> · <a href="<?=e(route_url('report'))?>">Report an Issue</a></span></footer>
 </div>
 <script src="assets/js/app.js?v=<?=e((string)(@filemtime(APP_PUBLIC.'/assets/js/app.js')?:1))?>" defer></script>
+<?php if($route==='admin'):?><script src="assets/js/admin-console.js?v=<?=e((string)(@filemtime(APP_PUBLIC.'/assets/js/admin-console.js')?:1))?>" defer></script><?php endif; ?>
 <?php if($route==='world'):?><script src="assets/js/world-map.js?v=<?=e((string)(@filemtime(APP_PUBLIC.'/assets/js/world-map.js')?:1))?>" defer></script><?php endif; ?>
 </body></html>
