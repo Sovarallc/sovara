@@ -38,6 +38,7 @@ atlas_test(count($published['features'])===1,'explicit founder replacement keeps
 atlas_test(count($published['features'][0]['geometry']['coordinates'])===2,'islands preserved');
 atlas_test(($published['features'][0]['properties']['nation_id']??null)===1,'database ID assigned explicitly');
 atlas_test(($published['features'][0]['properties']['name']??'')===$founder['name'],'name from database');
+atlas_rejected(fn()=>atlas_merge_selected($live,$draft['features'][0],$founder,-1,$founder['name']),'duplicate founder land on append');
 
 $newNation=['id'=>2,'name'=>'Foreign Republic','capital'=>'New City','description'=>'New land',
     'government_type'=>'Republic','acreage'=>2000000,'is_founder'=>0];
@@ -49,6 +50,11 @@ atlas_test(($expanded['features'][1]['properties']['nation_id']??null)===2,'seco
 atlas_rejected(fn()=>atlas_merge_selected($expanded,$draft['features'][1],$newNation,-1),'duplicate nation geometry');
 atlas_rejected(fn()=>atlas_merge_selected($expanded,$draft['features'][1],$newNation,0),'cross-nation territory replacement');
 atlas_rejected(fn()=>atlas_merge_selected($live,$draft['features'][1],$newNation,0),'unlinked founding legacy map replacement');
+$renamed=$live;
+$renamed['features'][0]['properties']['name']='United Nations of Calperia';
+$renamed['features'][0]['properties']['nation']='United Nations of Calperia';
+atlas_rejected(fn()=>atlas_merge_selected($renamed,$draft['features'][1],$newNation,0,'United Nations of Calperia'),'renamed founding region replacement');
+atlas_test(count(atlas_validate(atlas_json($expanded),true)['features'])===2,'published map survives serialization');
 
 $invalid=json_decode(json_encode($draft,JSON_THROW_ON_ERROR),true);
 array_pop($invalid['features'][0]['geometry']['coordinates'][0][0]);
