@@ -1,6 +1,12 @@
 <?php
 declare(strict_types=1);
-require __DIR__ . '/../sovara_private/bootstrap.php';
+$backend = dirname(__DIR__) . '/sovara_private/bootstrap.php';
+if (!is_file($backend)) {
+    http_response_code(503);
+    header('Content-Type: text/html; charset=utf-8');
+    exit('<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Sovara installer</title><body style="background:#0c1a2b;color:#f0e8d7;font:16px/1.6 system-ui,sans-serif;padding:10vh 8%;text-align:center"><h1>Private backend missing</h1><p>Place the <strong>sovara_private</strong> folder next to <strong>public_html</strong> before installing Sovara.</p></body></html>');
+}
+require $backend;
 header('X-Robots-Tag: noindex,nofollow');
 header('Cache-Control: no-store');
 start_session();
