@@ -37,7 +37,7 @@ YOUR WEBSITE ROOT/
 6. Create a **fresh, private** `sovara_private/INSTALL_KEY.txt` outside the webroot. For example run `php tools/generate-install-key.php` from the project root before upload, then upload the generated file separately via secure File Manager. Alternatively generate 64 hex characters with a trusted cryptographic random generator and write that string to `INSTALL_KEY.txt` manually. **Never commit this file to GitHub**. Confirm it exists and copy its contents privately; do not email or publicly share it.
 7. Browse to `https://YOUR-DOMAIN/install.php`, enter the installation key, your founder username and email, and a unique password of at least 12 characters.
 8. The installer creates the tables, the initial founding kingdom, a single owner account, and `installed.lock`. It removes `INSTALL_KEY.txt` where permitted, then signs the owner in.
-9. Open **Central Administration**. Adjust the founding kingdom name, geography data, site notice, nation proposal settings, and logo.
+9. Open **Central Administration**. Adjust the founding kingdom, map data, and logo. Open **Website Studio** to create pages, customize theme colors, upload approved images, or edit selected source code after reviewing `docs/SITE_STUDIO.md`.
 10. Keep registration closed until your privacy/terms, recovery email, anti-abuse systems, and security reviews are ready. The installer intentionally disables new account registration by default.
 
 ## Security and hosting cautions
@@ -73,3 +73,7 @@ YOUR WEBSITE ROOT/
 ## Repository security
 
 The checked-in source intentionally omits `sovara_private/INSTALL_KEY.txt`, `sovara_private/config.php`, `installed.lock`, real passwords, and database contents. Keep the installer key outside GitHub and remove the installer after installation. If the repository is public, anybody can read the code; change its visibility in GitHub if source privacy is desired.
+
+## Website Studio updates
+
+If this is an upgrade to an already installed version, do **not** run the installer again. Apply `docs/MIGRATIONS/002_SITE_STUDIO.sql` after backing up the database, then deploy the changed application files. See `docs/SITE_STUDIO.md`.

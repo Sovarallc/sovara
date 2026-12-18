@@ -2,7 +2,12 @@
 $recent=all_rows('SELECT id,title,slug,body,created_at FROM articles WHERE is_published=1 ORDER BY created_at DESC LIMIT 4');
 $foundingName=$founder['name']??'The Founding Kingdom of Sovara';
 $foundingId=(int)($founder['id']??0);
-if($route==='home'):
+$cmsSlug = $route === 'page' ? (string)($_GET['slug'] ?? '') : (in_array($route,['about','privacy','terms','safety','guide'],true)?$route:'');
+$cms = $cmsSlug!=='' ? studio_page($cmsSlug) : null;
+if ($cms): page_title($cms['title'], 'Sovara · Official Site Page'); ?>
+<section class="panel article-body studio-public-page"><p><?=nl2br(e($cms['body']))?></p></section>
+<?php elseif($route==='page'):page_title('Page Not Found','This public page is not available.'); ?>
+<?php elseif($route==='home'):
 ?>
 <section class="hero panel hero-home"><div class="hero-mark"><?=icon('crown',30)?><span>THE FOUNDING ERA HAS BEGUN</span></div><div class="hero-content"><span class="eyebrow">THE PERSISTENT POLITICAL CIVILIZATION</span><h1>Shape the fate<br><em>of nations.</em></h1><p>Found a country, write its laws, build its institutions, or rise through the ranks of another nation's government. One world. Every decision leaves a mark.</p><div class="hero-buttons"><?=anchor_button('Explore the World','world')?> <?=anchor_button('Create Your Account','register','btn ghost')?></div></div><div class="hero-decoration"><div class="hero-orbit">◎</div><span>THE WORLD IS YOURS TO SHAPE</span></div></section>
 <div class="summary-grid"><?php stat_card('Recognized nations',fmt($nationCount),'flag');stat_card('Registered citizens',fmt($registered),'users');stat_card('Founding territory',fmt((int)($founder['acreage']??0)).' ac','globe');stat_card('World status','Founding era','compass');?></div>

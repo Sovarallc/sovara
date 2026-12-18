@@ -2,7 +2,7 @@
 
 **Version:** 1.0 founding-site starter · **Platform:** PHP 8.2+ / MySQL 8 or MariaDB · **Hosting target:** Hostinger hPanel (PHP hosting)
 
-A functional development shell for SOVARA: Empire of the Globe, with a navy-and-gold interface, founding monarchy, citizen accounts, owner administration, official dispatches, and a custom XY GeoJSON World Atlas. It is designed to let the founder develop the original map independently and connect it through the owner control panel.
+A functional development shell for SOVARA: Empire of the Globe, with a navy-and-gold interface, founding monarchy, citizen accounts, owner administration, a Website Studio for page/theme/media/source editing, official dispatches, and a custom XY GeoJSON World Atlas. It is designed to let the founder develop the original map independently and connect it through the owner control panel.
 
 This is **not** the completed multiplayer simulation. Country sales, payment processing, automated terrain generation, live economy, elections, combat, email verification/password reset, and the 3D world are not yet implemented. Nation proposals are administrative requests only, and registrations default to CLOSED. The public privacy and terms pages are clearly marked drafts and must be finalized before launch.
 
@@ -16,6 +16,10 @@ This is **not** the completed multiplayer simulation. Country sales, payment pro
 6. Generate a **new private** installation key on your own system with `php tools/generate-install-key.php` before uploading, or create `sovara_private/INSTALL_KEY.txt` outside the webroot with a securely generated random key. This file is **never committed to GitHub**.
 7. Visit `https://your-domain.example/install.php`, using that private installation key.
 8. Sign in as the owner. You can open **Central Administration** from the sidebar.
+
+### Owner Website Studio
+
+After installation, open **Central Administration → Website Studio** to create or edit pages, change selected colors, upload graphics, or edit selected existing source files with owner-password confirmation, backups, and rollback. Read **docs/SITE_STUDIO.md** before editing PHP on a live host. The code editor does not provide unlimited file-system access, does not sync edits back to GitHub, and does not automatically create gameplay modules.
 
 ### Primary routes
 
@@ -36,7 +40,7 @@ This is **not** the completed multiplayer simulation. Country sales, payment pro
 
 ### Change control and backups
 
-Keep the repository private if possible; when public, source code is visible to everyone. Commit only non-secret source code; never commit `config.php`, `installed.lock`, `INSTALL_KEY.txt`, player data exports, or payment/SMTP secrets. Keep protected backups of the database before releases and map updates. Owner tools modify approved data only; deploy tested code through your hosting workflow.
+Keep the repository private if possible; when public, source code is visible to everyone. Commit only non-secret source code; never commit `config.php`, `installed.lock`, `INSTALL_KEY.txt`, player data exports, or payment/SMTP secrets. Keep protected backups of the database before releases and map updates. Owner tools can edit designated source code on the live host; back up and test source changes before publishing, and reconcile hosting changes back to GitHub manually.
 
 **There is no claim of production readiness or payment/security audit.** Further hardening, privacy/legal reviews, spam protection, and recovery procedures are required before opening public accounts or processing money.
 

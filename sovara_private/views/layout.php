@@ -17,7 +17,8 @@ function anchor_button(string $text,string $r,string $style='btn gold'): string 
 <meta name="theme-color" content="#071523"><meta name="description" content="Sovara: build a nation, live in a world. A persistent political civilization game.">
 <title><?=e(ucwords(str_replace('-',' ',$route)))?> | SOVARA</title>
 <link rel="icon" type="image/svg+xml" href="assets/img/sovara-mark.svg">
-<link rel="stylesheet" href="assets/css/app.css?v=1">
+<link rel="stylesheet" href="assets/css/app.css?v=<?=e((string)(@filemtime(APP_PUBLIC.'/assets/css/app.css')?:1))?>">
+<style>:root{--bg:<?=e(studio_theme_value('bg','#061522'))?>;--panel:<?=e(studio_theme_value('panel','#0a2033'))?>;--gold:<?=e(studio_theme_value('gold','#d8b46d'))?>;--ivory:<?=e(studio_theme_value('ivory','#f5edda'))?>;--teal:<?=e(studio_theme_value('teal','#6dc5a7'))?>}</style>
 </head><body>
 <div class="app-shell">
  <header class="masthead">
@@ -34,9 +35,10 @@ function anchor_button(string $text,string $r,string $style='btn gold'): string 
   <aside class="sidebar" id="sidebar">
    <div class="sidebar-top"><div class="sidebar-caption">THE WORLD</div>
     <?php foreach($nav as [$nr,$label,$ico]):?><a class="nav-item <?=($route===$nr?'selected':'')?>" href="<?=e(route_url($nr))?>"><?=icon($ico,18)?><span><?=e($label)?></span></a><?php endforeach; ?>
+    <?php $extraPages=studio_navigation();if($extraPages): ?><div class="sidebar-caption">SITE PAGES</div><?php foreach($extraPages as $p): ?><a class="nav-item" href="<?=e(route_url('page',['slug'=>$p['slug']]))?>"><?=icon('file',18)?><span><?=e($p['title'])?></span></a><?php endforeach;endif; ?>
    </div>
    <div class="sidebar-bottom"><div class="sidebar-divider"></div><a class="nav-item <?=($route==='establish'?'selected':'')?>" href="<?=e(route_url('establish'))?>"><?=icon('plus')?> <span>Establish a Nation</span></a>
-    <?php if($user && $user['role']==='owner'):?><a class="nav-item <?=($route==='admin'?'selected':'')?>" href="<?=e(route_url('admin'))?>"><?=icon('settings')?> <span>Central Administration</span></a><?php endif; ?>
+    <?php if($user && $user['role']==='owner'):?><a class="nav-item <?=($route==='admin'?'selected':'')?>" href="<?=e(route_url('admin'))?>"><?=icon('settings')?> <span>Central Administration</span></a><a class="nav-item" href="<?=e(route_url('admin',['tab'=>'studio']))?>"><?=icon('file')?> <span>Website Studio</span></a><?php endif; ?>
     <a class="nav-item" href="<?=e(route_url('guide'))?>"><?=icon('book')?> <span>Game Guide</span></a>
     <div class="side-epoch"><span class="eyebrow">WORLD CHARTER</span><p>Every nation leaves a mark on history.</p></div>
    </div>
@@ -49,6 +51,6 @@ function anchor_button(string $text,string $r,string $style='btn gold'): string 
  </div>
  <footer class="site-footer"><span>© <?=date('Y')?> SOVARA · Empire of the Globe</span><span>Founding release · Features expand over time</span><span><a href="<?=e(route_url('about'))?>">About</a> · <a href="<?=e(route_url('privacy'))?>">Privacy</a> · <a href="<?=e(route_url('terms'))?>">Terms</a> · <a href="<?=e(route_url('safety'))?>">Safety</a></span></footer>
 </div>
-<script src="assets/js/app.js?v=1" defer></script>
-<?php if($route==='world'):?><script src="assets/js/world-map.js?v=1" defer></script><?php endif; ?>
+<script src="assets/js/app.js?v=<?=e((string)(@filemtime(APP_PUBLIC.'/assets/js/app.js')?:1))?>" defer></script>
+<?php if($route==='world'):?><script src="assets/js/world-map.js?v=<?=e((string)(@filemtime(APP_PUBLIC.'/assets/js/world-map.js')?:1))?>" defer></script><?php endif; ?>
 </body></html>
