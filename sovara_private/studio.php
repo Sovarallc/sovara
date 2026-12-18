@@ -14,6 +14,7 @@ function studio_source_files(): array {
         'sovara_private/views/components.php' => 'UI components · advanced',
         'sovara_private/views/admin.php' => 'Administration interface · advanced',
         'sovara_private/router.php' => 'Request handling and application logic · advanced',
+        'sovara_private/admin_console.php' => 'SCAS owner command center · advanced',
     ];
     // Newly created assets/modules appear after creation. Do not scan arbitrary paths.
     foreach (['public_html/assets/css'=>'css','public_html/assets/js'=>'js','sovara_private/modules'=>'php'] as $folder=>$ext) {
