@@ -1,0 +1,72 @@
+<?php
+// Private corporate drafts: never writes to the public job or post tables.
+global $wo, $sqlConnect;
+if (!function_exists('Wo_IsAdmin') || empty($wo['loggedin']) || !Wo_IsAdmin() || (int) ($wo['user']['id'] ?? $wo['user']['user_id'] ?? 0) !== 1) {
+    if (!headers_sent()) http_response_code(403); echo 'Access denied.'; return;
+}
+$ykEsc = static function ($v) { return htmlspecialchars((string)$v, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); };
+$ykBase = Wo_LoadAdminLinkSettings('recruitment-drafts');
+$ykLink = static function ($id) { return Wo_LoadAdminLinkSettings('recruitment-drafts?yk-draft=' . (int)$id); };
+$ykRaw = $_GET['yk-draft'] ?? '0';
+$ykId = is_scalar($ykRaw) && preg_match('/^\d{1,10}$/D',(string)$ykRaw) && (float)$ykRaw <= 4294967295 ? (int)$ykRaw : 0;
+$ykDepartments = ['Editorial & Journalism','Technology & Development','Creative & Media','Marketing & Commercial','Community & Trust','Corporate Operations'];
+$ykTypes = ['full_time'=>'Full time','part_time'=>'Part time','internship'=>'Internship','volunteer'=>'Volunteer','contract'=>'Contract'];
+$ykPeriods = ['per_hour'=>'Per hour','per_day'=>'Per day','per_week'=>'Per week','per_month'=>'Per month','per_year'=>'Per year'];
+$ykForm = ['title'=>'','department'=>'','location'=>'','job_type'=>'full_time','currency'=>'USD','minimum'=>'','maximum'=>'','salary_date'=>'per_hour','description'=>'','question_one'=>'','question_two'=>'','question_three'=>''];
+$ykError = ''; $ykMessage = ''; $ykRows = []; $ykToken = '';
+if (session_status() !== PHP_SESSION_ACTIVE && !headers_sent()) session_start();
+if (session_status() === PHP_SESSION_ACTIVE) {
+    if (empty($_SESSION['yk_recruitment_token'])) $_SESSION['yk_recruitment_token'] = bin2hex(random_bytes(32));
+    $ykToken = $_SESSION['yk_recruitment_token'];
+} else $ykError = 'Session unavailable. Refresh the full administration page.';
+try {
+    $ykRes = mysqli_query($sqlConnect, 'SELECT id,title,updated_at FROM `Yikaku_Recruitment_Drafts` WHERE page_id=3 AND owner_id=1 ORDER BY id DESC LIMIT 100');
+    if (!$ykRes) throw new RuntimeException('Draft list failed.');
+    while ($ykRow = mysqli_fetch_assoc($ykRes)) $ykRows[] = $ykRow;
+    mysqli_free_result($ykRes);
+    if ($ykId > 0) {
+        $ykRes = mysqli_query($sqlConnect, 'SELECT title,details FROM `Yikaku_Recruitment_Drafts` WHERE page_id=3 AND owner_id=1 AND id=' . $ykId . ' LIMIT 1');
+        if (!$ykRes) throw new RuntimeException('Draft lookup failed.');
+        $ykRecord = mysqli_fetch_assoc($ykRes);
+        mysqli_free_result($ykRes);
+        if (!$ykRecord) $ykError = 'Draft not found. Select a draft or start a new one.';
+        else {
+            $ykDetails = json_decode($ykRecord['details'], true, 512, JSON_THROW_ON_ERROR);
+            if (!is_array($ykDetails)) throw new RuntimeException('Invalid draft details.');
+            foreach ($ykForm as $ykKey=>$ykDefault) if (isset($ykDetails[$ykKey]) && is_string($ykDetails[$ykKey])) $ykForm[$ykKey] = $ykDetails[$ykKey];
+            $ykForm['title'] = $ykRecord['title'];
+        }
+    }
+} catch (Throwable $e) {
+    error_log('Yikaku recruitment drafts: ' . $e->getMessage());
+    $ykError = 'Draft storage unavailable. Confirm the installation SQL was executed and check the error log.';
+}
+if (isset($_SESSION['yk_recruitment_flash']) && (int)$_SESSION['yk_recruitment_flash']['id'] === $ykId) {
+    $ykFlash = $_SESSION['yk_recruitment_flash']; unset($_SESSION['yk_recruitment_flash']);
+    $ykMessage = (string)$ykFlash['message'];
+    if (is_array($ykFlash['old'])) foreach ($ykForm as $ykKey=>$ykDefault) if (isset($ykFlash['old'][$ykKey]) && is_string($ykFlash['old'][$ykKey])) $ykForm[$ykKey] = $ykFlash['old'][$ykKey];
+}
+?>
+<div class="container-fluid" id="yk-draft-manager">
+<style>#yk-draft-manager .yk-hero{background:linear-gradient(120deg,#6535C8,#4B20A8);color:white;border-radius:12px;padding:26px;margin-bottom:20px}#yk-draft-manager .yk-hero h3,#yk-draft-manager .yk-hero p{color:white}#yk-draft-manager .card{margin-bottom:20px}#yk-draft-manager .form-group{margin-bottom:18px}#yk-draft-manager textarea{min-height:120px}#yk-draft-manager .yk-actions{display:flex;gap:8px;flex-wrap:wrap}</style>
+<h3>Create Job Listing / Drafts</h3>
+<nav aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item">Home</li><li class="breadcrumb-item">Recruitment Manager</li><li class="breadcrumb-item active">Job drafts</li></ol></nav>
+<div class="yk-hero"><small>YIKAKU / CORPORATE RECRUITMENT</small><h3>Prepare your next vacancy</h3><p>Build private recruitment listings before opening applications. Drafts never appear on the public Careers portal.</p></div>
+<?php if ($ykError !== '') { ?><div class="alert alert-warning"><?php echo $ykEsc($ykError); ?></div><?php } ?>
+<?php if ($ykMessage !== '') { ?><div class="alert alert-info" role="status"><?php echo $ykEsc($ykMessage); ?></div><?php } ?>
+<div class="card"><div class="card-body"><div class="yk-actions"><h5><?php echo $ykId ? 'Edit draft D-' . $ykId : 'Create a private vacancy draft'; ?></h5><a class="btn btn-outline-secondary ml-auto" href="<?php echo $ykEsc($ykBase); ?>">New draft</a></div>
+<form method="post" action="/yikaku-recruitment-action.php" accept-charset="UTF-8">
+<input type="hidden" name="yk_token" value="<?php echo $ykEsc($ykToken); ?>"><input type="hidden" name="draft_id" value="<?php echo $ykId; ?>">
+<div class="row">
+<div class="col-md-6 form-group"><label for="yk-title">Job title *</label><input id="yk-title" class="form-control" name="title" maxlength="200" required value="<?php echo $ykEsc($ykForm['title']); ?>"></div>
+<div class="col-md-6 form-group"><label for="yk-dept">Department *</label><select id="yk-dept" class="form-control" name="department" required><option value="">Choose department</option><?php foreach ($ykDepartments as $ykDept) { ?><option value="<?php echo $ykEsc($ykDept); ?>" <?php echo $ykForm['department'] === $ykDept ? 'selected' : ''; ?>><?php echo $ykEsc($ykDept); ?></option><?php } ?></select></div>
+<div class="col-md-6 form-group"><label for="yk-location">Location / work arrangement</label><input id="yk-location" class="form-control" name="location" maxlength="100" placeholder="Remote, hybrid or city" value="<?php echo $ykEsc($ykForm['location']); ?>"></div>
+<div class="col-md-6 form-group"><label for="yk-type">Employment type</label><select id="yk-type" class="form-control" name="job_type"><?php foreach ($ykTypes as $ykKey=>$ykLabel) { ?><option value="<?php echo $ykEsc($ykKey); ?>" <?php echo $ykForm['job_type'] === $ykKey ? 'selected' : ''; ?>><?php echo $ykEsc($ykLabel); ?></option><?php } ?></select></div>
+<?php foreach (['minimum'=>'Minimum salary','maximum'=>'Maximum salary','currency'=>'Currency (ISO code)'] as $ykKey=>$ykLabel) { ?><div class="col-md-3 form-group"><label for="yk-<?php echo $ykKey; ?>"><?php echo $ykLabel; ?></label><input id="yk-<?php echo $ykKey; ?>" class="form-control" name="<?php echo $ykKey; ?>" maxlength="<?php echo $ykKey==='currency' ? 3 : 13; ?>" <?php echo $ykKey==='currency' ? 'required pattern="[A-Z]{3}"' : 'inputmode="decimal"'; ?> value="<?php echo $ykEsc($ykForm[$ykKey]); ?>"></div><?php } ?>
+<div class="col-md-3 form-group"><label for="yk-period">Pay period</label><select id="yk-period" class="form-control" name="salary_date"><?php foreach ($ykPeriods as $ykKey=>$ykLabel) { ?><option value="<?php echo $ykEsc($ykKey); ?>" <?php echo $ykForm['salary_date'] === $ykKey ? 'selected' : ''; ?>><?php echo $ykEsc($ykLabel); ?></option><?php } ?></select></div>
+<div class="col-12 form-group"><label for="yk-description">Job description, responsibilities and qualifications</label><textarea id="yk-description" class="form-control" name="description" maxlength="30000" rows="8"><?php echo $ykEsc($ykForm['description']); ?></textarea></div>
+<div class="col-12"><h6>Screening questions (optional, free text)</h6></div>
+<?php foreach (['question_one','question_two','question_three'] as $ykIndex=>$ykKey) { ?><div class="col-12 form-group"><label for="yk-<?php echo $ykKey; ?>">Question <?php echo $ykIndex+1; ?></label><input id="yk-<?php echo $ykKey; ?>" class="form-control" name="<?php echo $ykKey; ?>" maxlength="200" value="<?php echo $ykEsc($ykForm[$ykKey]); ?>"></div><?php } ?>
+</div><div class="yk-actions"><button class="btn btn-info" type="submit" <?php echo $ykError !== '' || $ykToken === '' ? 'disabled' : ''; ?>>Save private draft</button><a class="btn btn-outline-secondary" href="<?php echo $ykEsc(Wo_LoadAdminLinkSettings('recruitment-vacancies')); ?>">Manage published vacancies</a></div><small>Publishing is intentionally disabled until applicant access and submission protections are verified.</small>
+</form></div></div>
+<div class="card"><div class="card-body"><h5>Saved vacancy drafts</h5><?php if (!$ykRows) { ?><p>No saved drafts to display.</p><?php } else { ?><div class="table-responsive"><table class="table table-striped"><thead><tr><th>Reference</th><th>Title</th><th>Last updated</th><th>Action</th></tr></thead><tbody><?php foreach ($ykRows as $ykRow) { ?><tr><td>D-<?php echo (int)$ykRow['id']; ?></td><td><?php echo $ykEsc($ykRow['title']); ?></td><td><?php echo $ykEsc($ykRow['updated_at']); ?></td><td><a class="btn btn-outline-secondary" href="<?php echo $ykEsc($ykLink($ykRow['id'])); ?>">Edit</a></td></tr><?php } ?></tbody></table></div><small>Showing up to 100 most recent drafts.</small><?php } ?></div></div></div>
