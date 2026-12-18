@@ -26,7 +26,7 @@
     document.getElementById('region-nation').textContent=String(props.nation||name);
     document.getElementById('region-acres').textContent=props.acres?`${Number(props.acres).toLocaleString('en-US')} acres`:'Not recorded';
     document.getElementById('region-government').textContent=String(props.government||'Unconfigured');
-    const link=document.getElementById('region-open');if(link && Number.isSafeInteger(Number(props.nation_id)) && Number(props.nation_id)>0)link.href=`index.php?r=nation&id=${Number(props.nation_id)}`;
+    const link=document.getElementById('region-open');if(link){const id=Number(props.nation_id || (props.nation===link.dataset.founderName ? link.dataset.founderId : 0));const valid=Number.isSafeInteger(id)&&id>0;link.hidden=!valid;link.style.display=valid?'':'none';if(valid)link.href=`index.php?r=nation&id=${id}`;else link.removeAttribute('href');}
     tooltip.textContent=name;tooltip.hidden=false;
  };
  let map;
