@@ -15,7 +15,9 @@ jobs:
         run: |
           find sovara_private public_html tests -name '*.php' -type f -print0 | xargs -0 -n1 php -l
       - name: Check admin client script syntax
-        run: node --check public_html/assets/js/admin-console.js
+        run: |
+          node --check public_html/assets/js/admin-console.js
+          node --check public_html/assets/js/world-map.js
       - name: Run standalone application smoke checks
         run: |
           php -d zend.assertions=1 -d assert.exception=1 tests/studio-smoke.php
