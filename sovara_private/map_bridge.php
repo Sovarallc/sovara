@@ -104,7 +104,7 @@ function atlas_digest(): string { return hash_file('sha256',atlas_live_path()) ?
 function atlas_write(string $path, string $contents): void {
     $temp=$path.'.'.bin2hex(random_bytes(6)).'.tmp';
     if(file_put_contents($temp,$contents,LOCK_EX)===false) throw new RuntimeException('Could not write Atlas file.');
-    @chmod($temp,0640);
+    @chmod($temp,str_starts_with($path,APP_PUBLIC.'/') ? 0644 : 0600);
     if(!rename($temp,$path)) { @unlink($temp);throw new RuntimeException('Could not atomically save Atlas file.'); }
 }
 function atlas_json(array $map): string {
@@ -222,6 +222,11 @@ function atlas_handle(string $action,array $owner): never {
             atlas_with_lock(function() use($index,$nation,$replace,$owner) {
                 $expected=(string)($_POST['expected_revision']??'');
                 if(!hash_equals(atlas_digest(),$expected)) throw new RuntimeException('The public Atlas changed. Refresh before publishing.');
+                $draftPath=atlas_draft_path();
+                $actualDraftHash=is_file($draftPath) ? (hash_file('sha256',$draftPath) ?: '') : '';
+                if(!hash_equals($actualDraftHash,(string)($_POST['expected_draft']??''))) {
+                    throw new RuntimeException('Draft changed since the page loaded. Refresh before publishing.');
+                }
                 $draft=atlas_draft();
                 if(!$draft || !isset($draft['features'][$index])) throw new RuntimeException('Draft region no longer exists.');
                 $live=atlas_live();
@@ -236,7 +241,7 @@ function atlas_handle(string $action,array $owner): never {
             atlas_check_owner_password($owner);
             if(($_POST['confirm_restore']??'')!=='RESTORE') throw new RuntimeException('Type RESTORE to confirm rollback.');
             $name=(string)($_POST['backup_name']??'');
-            if(!preg_match('/^world-[0-9]{14}-[0-9a-f]{8}\\.geojson$/',$name)) throw new RuntimeException('Invalid backup name.');
+            if(!preg_match('/^world-[0-9]{14}-[0-9a-f]{8}\.geojson$/',$name)) throw new RuntimeException('Invalid backup name.');
             atlas_with_lock(function() use($name,$owner) {
                 if(!hash_equals(atlas_digest(),(string)($_POST['expected_revision']??''))) {
                     throw new RuntimeException('Atlas changed since the page loaded. Refresh first.');
