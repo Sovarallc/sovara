@@ -1,0 +1,11 @@
+sovara_private/config.php
+sovara_private/installed.lock
+sovara_private/INSTALL_KEY.txt
+*.sql.gz
+*.bak
+*.log
+.env
+.env.*
+.DS_Store
+vendor/
+node_modules/

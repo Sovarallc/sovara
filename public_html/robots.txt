@@ -1,0 +1,3 @@
+User-agent: *
+Disallow: /install.php
+Disallow: /index.php?r=admin
