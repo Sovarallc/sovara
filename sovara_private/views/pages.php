@@ -7,6 +7,7 @@ $cms = $cmsSlug!=='' ? studio_page($cmsSlug) : null;
 if ($cms): page_title($cms['title'], 'Sovara · Official Site Page'); ?>
 <section class="panel article-body studio-public-page"><p><?=nl2br(e($cms['body']))?></p></section>
 <?php elseif($route==='page'):page_title('Page Not Found','This public page is not available.'); ?>
+<?php elseif($route==='report'): page_title('Report an Issue','Send a report directly to Sovara platform administrators.'); console_public_report(); ?>
 <?php elseif($route==='home'):
 ?>
 <section class="hero panel hero-home"><div class="hero-mark"><?=icon('crown',30)?><span>THE FOUNDING ERA HAS BEGUN</span></div><div class="hero-content"><span class="eyebrow">THE PERSISTENT POLITICAL CIVILIZATION</span><h1>Shape the fate<br><em>of nations.</em></h1><p>Found a country, write its laws, build its institutions, or rise through the ranks of another nation's government. One world. Every decision leaves a mark.</p><div class="hero-buttons"><?=anchor_button('Explore the World','world')?> <?=anchor_button('Create Your Account','register','btn ghost')?></div></div><div class="hero-decoration"><div class="hero-orbit">◎</div><span>THE WORLD IS YOURS TO SHAPE</span></div></section>
