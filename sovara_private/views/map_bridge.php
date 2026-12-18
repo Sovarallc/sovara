@@ -52,6 +52,7 @@ $atlasNations=all_rows('SELECT id,name,is_founder FROM nations ORDER BY is_found
   <form method="post" class="stack" style="margin-top:1rem">
     <?=csrf_field().form_action('owner-atlas-publish')?>
     <input type="hidden" name="expected_revision" value="<?=e($atlasRevision)?>">
+    <input type="hidden" name="expected_draft" value="<?=e(hash_file('sha256',atlas_draft_path())?:'')?>">
     <label>Country outline from the draft
       <select name="source_index" required>
       <?php foreach($atlasDraft['features'] as $i=>$feature):?>
