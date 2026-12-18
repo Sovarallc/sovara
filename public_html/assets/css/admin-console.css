@@ -119,3 +119,5 @@ body.scc-mode{background:#0e121d;color:#e9edf7}
 .scc-log-row{align-items:start;flex-direction:column;gap:3px}
 .scc-role-form input{width:120px}
 }
+
+.scc-link[hidden],.scc-group[hidden]{display:none!important}
