@@ -1,0 +1,59 @@
+SOVARA - SINGLE PACKAGE FOR HOSTINGER
+====================================
+
+THIS PACKAGE IS ALREADY SORTED. DO NOT MOVE PHP/CSS/JS FILES ONE BY ONE.
+
+EXPECTED FINAL STRUCTURE:
+
+domains/sovara.gg/
+  public_html/            <-- Visible website files
+    index.php
+    install.php
+    .htaccess
+    assets/
+      css/
+      js/
+      img/
+      map/
+      uploads/
+  sovara_private/         <-- Protected PHP backend: OUTSIDE public_html
+    bootstrap.php
+    router.php
+    admin_console.php
+    studio.php
+    config.example.php
+    views/
+    sql/
+    modules/
+
+HOW TO INSTALL:
+1. In Hostinger File Manager, locate the folder containing your actual public_html
+   (often domains/sovara.gg/). Back up any existing site first.
+2. GitHub downloads add a wrapper folder named after the branch. UNZIP the downloaded
+   archive, OPEN its wrapper folder, then upload/move the TWO FOLDERS
+   "public_html" and "sovara_private" together into your DOMAIN FOLDER.
+   If the host already has public_html, MERGE the provided public_html CONTENTS
+   into that existing public_html instead of nesting another public_html inside it.
+   NEVER place sovara_private inside public_html.
+3. New install only: in Hostinger, create a MySQL database/user.
+   Duplicate sovara_private/config.example.php as sovara_private/config.php
+   and enter the database host/name/user/password in that PRIVATE file.
+4. New install only: create sovara_private/INSTALL_KEY.txt with a strong RANDOM
+   secret of at least 32 characters (generate with a trusted password manager).
+   Do NOT put this key or config.php on GitHub or in public_html.
+5. Open https://sovara.gg/install.php to create the founding owner account.
+   After installation, sign in and open https://sovara.gg/index.php?r=admin.
+
+IMPORTANT:
+- This is Sovara's CURRENT PROTOTYPE, NOT THE COMPLETE GAME.
+- The database and installation credentials are NOT in this ZIP.
+- DO NOT rerun the installer on an existing site or remove installed.lock.
+- For an existing installation, back up database/files and apply SQL migrations
+  from GitHub docs/MIGRATIONS/002_SITE_STUDIO.sql and
+  docs/MIGRATIONS/003_COMMAND_CENTER.sql before updating code, if not applied.
+- If you see "Sovara setup is incomplete", the private sibling folder was not
+  found. Verify the FINAL folder paths above.
+- If you see "Sovara is temporarily unavailable", check MySQL config and
+  PHP error logs. PHP 8.2+ and pdo_mysql are required.
+- Do not upload the old Yikaku/WoWonder folders or root index.php.
+- This ZIP contains ONLY Sovara's intended website and backend files.
