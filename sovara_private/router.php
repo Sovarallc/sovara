@@ -3,6 +3,7 @@ declare(strict_types=1);
 require_once APP_PRIVATE . '/views/components.php';
 require_once APP_PRIVATE . '/studio.php';
 require_once APP_PRIVATE . '/admin_console.php';
+require_once APP_PRIVATE . '/map_bridge.php';
 
 $route=(string)($_GET['r']??'home');
 if(!preg_match('/^[a-z-]{1,35}$/',$route))$route='not-found';
@@ -135,29 +136,8 @@ if(($_SERVER['REQUEST_METHOD']??'GET')==='POST'){
       }catch(Throwable $e){flash('Map image not accepted: '.$e->getMessage(),'error');}
       redirect('admin',['tab'=>'map']);
     }
-    if($action==='owner-map-upload'){
-      if(!isset($_FILES['map_file'])||!is_uploaded_file($_FILES['map_file']['tmp_name'])||$_FILES['map_file']['size']>2097152){flash('Choose a GeoJSON file smaller than 2 MB.','error');redirect('admin',['tab'=>'map']);}
-      try {
-        $raw=file_get_contents($_FILES['map_file']['tmp_name']);
-        $map=json_decode($raw,true,512,JSON_THROW_ON_ERROR);
-        if(($map['type']??'')!=='FeatureCollection'||!is_array($map['features']??null)||count($map['features'])>500)throw new RuntimeException('Invalid FeatureCollection.');
-        foreach($map['features'] as $f){
-         if(($f['type']??'')!=='Feature'||!in_array($f['geometry']['type']??'',['Polygon','MultiPolygon'],true))throw new RuntimeException('Only Polygon and MultiPolygon accepted.');
-         $coords=$f['geometry']['coordinates']??null;if(!is_array($coords))throw new RuntimeException('Missing coordinates.');
-         $stack=[$coords];$count=0;
-         while($stack){$node=array_pop($stack);if(!is_array($node))throw new RuntimeException('Invalid coordinates.');
-           if(count($node)===2&&is_numeric($node[0])&&is_numeric($node[1])) {if(abs((float)$node[0])>100000||abs((float)$node[1])>100000)throw new RuntimeException('Coordinate outside allowed bounds.');if(++$count>25000)throw new RuntimeException('Too many vertices.');}
-           else {foreach($node as $v)$stack[]=$v;}
-         }
-         if(ulen((string)($f['properties']['name']??''))>160)throw new RuntimeException('Region name too long.');
-        }
-        $target=APP_PUBLIC.'/assets/map/world.geojson';
-        if(file_put_contents($target.'.tmp',json_encode($map,JSON_UNESCAPED_SLASHES|JSON_UNESCAPED_UNICODE),LOCK_EX)===false)throw new RuntimeException('Cannot save world map.');
-        if(!rename($target.'.tmp',$target))throw new RuntimeException('Cannot publish world map.');
-        audit((int)$u['id'],'upload_world_geojson');flash('GeoJSON map published. Refresh the World Atlas to preview it.');
-      }catch(Throwable $e){flash('GeoJSON could not be used: '.$e->getMessage(),'error');}
-      redirect('admin',['tab'=>'map']);
-    }
+    if(in_array($action,['owner-map-upload','owner-atlas-publish','owner-atlas-restore'],true)) atlas_handle($action,$u);
+
  }
  flash('That action is unavailable.','error');redirect('home');
 }
