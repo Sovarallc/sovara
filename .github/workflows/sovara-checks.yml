@@ -1,0 +1,22 @@
+name: Sovara PHP checks
+on:
+  push:
+    branches:
+      - feature/**
+  pull_request:
+    branches:
+      - main
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check PHP syntax (Sovara application only)
+        run: |
+          find sovara_private public_html tests -name '*.php' -type f -print0 | xargs -0 -n1 php -l
+      - name: Check admin client script syntax
+        run: node --check public_html/assets/js/admin-console.js
+      - name: Run standalone application smoke checks
+        run: |
+          php -d zend.assertions=1 -d assert.exception=1 tests/studio-smoke.php
+          php -d zend.assertions=1 -d assert.exception=1 tests/console-smoke.php
