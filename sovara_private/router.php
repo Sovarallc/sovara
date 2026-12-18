@@ -2,6 +2,7 @@
 declare(strict_types=1);
 require_once APP_PRIVATE . '/views/components.php';
 require_once APP_PRIVATE . '/studio.php';
+require_once APP_PRIVATE . '/admin_console.php';
 
 $route=(string)($_GET['r']??'home');
 if(!preg_match('/^[a-z-]{1,35}$/',$route))$route='not-found';
@@ -50,9 +51,11 @@ if(($_SERVER['REQUEST_METHOD']??'GET')==='POST'){
     $s->execute([$u['id'],$name,$government,$acres,substr(trim((string)($_POST['notes']??'')),0,1500)]);
     flash('Nation proposal submitted for review. No payment has been taken.');redirect('dashboard');
  }
+ if($action==='submit-report')console_submit_report();
  if(str_starts_with($action,'owner-')){
     $u=require_owner();
     if(str_starts_with($action,'owner-studio-'))studio_handle($action,$u);
+    if(str_starts_with($action,'owner-console-'))console_handle_action($action,$u);
     if($action==='owner-settings'){
       $allowed=['tagline','site_notice','registration_open','applications_open','max_country_acres','price_base_usd','price_per_million_usd'];
       foreach($allowed as $key){if(!array_key_exists($key,$_POST))continue;$value=trim((string)$_POST[$key]);
@@ -158,8 +161,8 @@ if(($_SERVER['REQUEST_METHOD']??'GET')==='POST'){
  }
  flash('That action is unavailable.','error');redirect('home');
 }
-$allowed=['home','world','nations','nation','government','parliament','economy','diplomacy','military','citizens','businesses','laws','ieta','news','article','guide','about','privacy','terms','safety','login','register','dashboard','profile','establish','admin','page'];
+$allowed=['home','world','nations','nation','government','parliament','economy','diplomacy','military','citizens','businesses','laws','ieta','news','article','guide','about','privacy','terms','safety','login','register','dashboard','profile','establish','admin','page','report'];
 if(!in_array($route,$allowed,true)){$route='not-found';http_response_code(404);}
 if($route==='admin')require_owner();
-if(in_array($route,['dashboard','profile'],true))require_login();
+if(in_array($route,['dashboard','profile','report'],true))require_login();
 require APP_PRIVATE.'/views/layout.php';
