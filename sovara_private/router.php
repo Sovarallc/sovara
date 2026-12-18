@@ -10,7 +10,7 @@ if(($_SERVER['REQUEST_METHOD']??'GET')==='POST'){
  check_csrf();
  $action=(string)($_POST['action']??'');
  if($action==='register'){
-    if(setting('registration_open','1')!=='1'){flash('Registration is temporarily closed.','error');redirect('register');}
+    if(setting('registration_open','0')!=='1'){flash('Registration is temporarily closed.','error');redirect('register');}
     $name=trim((string)($_POST['username']??''));$email=strtolower(trim((string)($_POST['email']??'')));$password=(string)($_POST['password']??'');
     if(!preg_match('/^[a-zA-Z0-9_]{3,30}$/',$name)||!filter_var($email,FILTER_VALIDATE_EMAIL)||strlen($password)<12){flash('Use a 3–30 character username, valid email, and password of at least 12 characters.','error');redirect('register');}
     try{
