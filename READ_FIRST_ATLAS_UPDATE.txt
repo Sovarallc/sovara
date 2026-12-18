@@ -1,0 +1,54 @@
+SOVARA ATLAS UPDATE - FIVE FILES ONLY
+====================================
+This is a PATCH for the existing WORKING Sovara website. It is not a whole
+website and it is not Azgaar's generator. Do not reinstall Sovara.
+
+YOU SHOULD HAVE THESE TWO FOLDERS ALREADY IN HOSTINGER:
+sovara.gg/
+  public_html/       <- the website (contains index.php)
+  sovara_private/    <- backend (contains router.php)
+
+THIS ZIP HAS FIVE FILES IN THE RIGHT SUBFOLDERS:
+public_html/assets/js/world-map.js
+sovara_private/router.php
+sovara_private/views/admin.php
+sovara_private/map_bridge.php
+sovara_private/views/map_bridge.php
+
+INSTALL:
+1. BACK UP your live website files and database first. Never upload passwords
+   (config.php or INSTALL_KEY.txt) to GitHub.
+2. Download this ZIP and EXTRACT it on your device. A GitHub ZIP includes a
+   WRAPPER folder: open that folder to see public_html and sovara_private.
+3. Inside Hostinger File Manager navigate to the directory ABOVE public_html
+   (the directory containing BOTH public_html and sovara_private).
+4. Update the FIVE files at the exact paths listed above using the extracted
+   copies, replacing existing files only when you have backed them up.
+   Put the two new PHP files in sovara_private and sovara_private/views.
+   Do NOT move the whole download under public_html. Do NOT put
+   sovara_private inside public_html.
+5. Leave every other existing file unchanged: notably index.php,
+   install.php, assets/map/world.geojson, config.php and INSTALL_KEY.txt.
+6. When all five are placed, sign in and visit
+   https://sovara.gg/index.php?r=admin&tab=map
+   The page should now say "Import Azgaar geography safely" and
+   "Stage Draft for Review."
+7. This does NOT install the Azgaar editor. The next separate step is
+   obtaining an export from the forked map generator. DO NOT upload the
+   generator's TypeScript source to Hostinger's public_html folder.
+8. A staged file is private and DOES NOT update the public world until you
+   explicitly publish a selected region. Backups are created when publishing.
+
+IF IT FAILS:
+- Restore your five backup copies.
+- Look at the Hostinger PHP error logs for [Sovara Atlas].
+- Ensure the domain's sovara_private is outside public_html.
+- PHP 8.2 or newer is recommended.
+- This has passed GitHub static lint + smoke tests; live installation has not
+  been verified.
+
+THE MAP GENERATOR IS A DIFFERENT APP:
+It is at github.com/Sovarallc/Fantasy-Map-Generator
+It does not use index.php. Its source page is src/index.html and the app
+must be BUILT with Node.js/Vite before hosting. Do not mix its source tree
+with Sovara's PHP application.
