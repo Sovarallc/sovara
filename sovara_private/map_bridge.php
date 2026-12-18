@@ -140,15 +140,28 @@ function atlas_check_owner_password(array $owner): void {
         throw new RuntimeException('Owner password was not verified.');
     }
 }
-function atlas_merge_selected(array $live,array $selected,array $nation,int $replaceIndex): array {
+function atlas_merge_selected(array $live,array $selected,array $nation,int $replaceIndex,string $founderName=''): array {
     $nationId=(int)$nation['id'];
     $founder=(bool)($nation['is_founder']??false);
     if($nationId<1) throw new RuntimeException('Invalid Sovara nation.');
     $features=$live['features'];
     if($replaceIndex < -1 || $replaceIndex>=count($features)) throw new RuntimeException('Invalid replacement region.');
+    $founderLower=strtolower(trim($founderName));
+    $isFounderRegion=static function(array $properties) use($founderLower): bool {
+        $name=strtolower(trim((string)($properties['name']??'')));
+        $nationName=strtolower(trim((string)($properties['nation']??'')));
+        return str_contains($name,'founding') ||
+            ($founderLower!=='' && ($name===$founderLower || $nationName===$founderLower));
+    };
     foreach($features as $i=>$f) {
-        if(($f['properties']['nation_id']??null)===$nationId && $i!==$replaceIndex) {
+        $props=$f['properties'];
+        if(($props['nation_id']??null)===$nationId && $i!==$replaceIndex) {
             throw new RuntimeException('This nation already has a region. Replace that region explicitly.');
+        }
+        if($replaceIndex===-1 &&
+           (strtolower(trim((string)($props['name']??'')))===strtolower(trim((string)$nation['name'])) ||
+           ($founder && $isFounderRegion($props)))) {
+            throw new RuntimeException('This nation already appears on the map. Choose its existing region to replace.');
         }
     }
     if($replaceIndex>=0) {
@@ -157,8 +170,7 @@ function atlas_merge_selected(array $live,array $selected,array $nation,int $rep
         if($existingId>0 && $existingId!==$nationId) {
             throw new RuntimeException('Cannot replace territory belonging to another nation.');
         }
-        $oldName=strtolower((string)($previous['name']??''));
-        if(!$founder && $existingId===0 && str_contains($oldName,'founding')) {
+        if(!$founder && $existingId===0 && $isFounderRegion($previous)) {
             throw new RuntimeException('Founding land cannot be replaced by another nation.');
         }
     }
@@ -218,8 +230,10 @@ function atlas_handle(string $action,array $owner): never {
                 throw new RuntimeException('Type REPLACE to confirm changing an existing region.');
             }
             $nation=row('SELECT id,name,government_type,description,acreage,capital,is_founder FROM nations WHERE id=?',[$nationId]);
+            $founderRecord=row('SELECT name FROM nations WHERE is_founder=1 LIMIT 1');
+            $founderName=(string)($founderRecord['name']??'');
             if(!$nation) throw new RuntimeException('The selected Sovara nation does not exist.');
-            atlas_with_lock(function() use($index,$nation,$replace,$owner) {
+            atlas_with_lock(function() use($index,$nation,$replace,$owner,$founderName) {
                 $expected=(string)($_POST['expected_revision']??'');
                 if(!hash_equals(atlas_digest(),$expected)) throw new RuntimeException('The public Atlas changed. Refresh before publishing.');
                 $draftPath=atlas_draft_path();
@@ -230,7 +244,7 @@ function atlas_handle(string $action,array $owner): never {
                 $draft=atlas_draft();
                 if(!$draft || !isset($draft['features'][$index])) throw new RuntimeException('Draft region no longer exists.');
                 $live=atlas_live();
-                $merged=atlas_merge_selected($live,$draft['features'][$index],$nation,$replace);
+                $merged=atlas_merge_selected($live,$draft['features'][$index],$nation,$replace,$founderName);
                 $serialized=atlas_json($merged);
                 $backup=atlas_backup();
                 atlas_write(atlas_live_path(),$serialized);
