@@ -47,3 +47,7 @@ Keep the repository private if possible; when public, source code is visible to 
 ### Current repository scope
 
 This repository contains the SOVARA PHP/Hostinger **website shell**, not a fork or modified build of Azgaar. The Azgaar-derived World Editor and secure country/province permission system are subsequent milestones. Do not represent the starter GeoJSON atlas as a complete Azgaar integration.
+
+### Sovara Command Center (development branch)
+
+The new owner-only Command Center adds a dedicated administrative sidebar, real dashboards, nation directory, moderation reports, searchable player controls, and runtime diagnostics. Read `docs/COMMAND_CENTER.md` before deployment. Do not use the unrelated imported root-level admin panel templates as Sovara application routes. For an existing installation apply migration `docs/MIGRATIONS/003_COMMAND_CENTER.sql` first.
