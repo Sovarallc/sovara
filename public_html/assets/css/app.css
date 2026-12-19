@@ -10,3 +10,13 @@
 
 /* Website Studio controls */
 .studio-intro{margin-bottom:18px}.studio-menu{display:flex;gap:8px;flex-wrap:wrap}.studio-inline{display:flex;align-items:center;gap:10px}.studio-inline input{width:auto}.studio-colors{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:16px;max-width:920px}.studio-colors label{display:flex;flex-direction:column;gap:10px}.studio-colors input[type=color]{width:100%;height:55px;border-radius:5px;cursor:pointer;padding:3px;background:var(--panel);border:1px solid var(--line)}.studio-code{width:100%;min-height:400px;resize:vertical;font:12px/1.45 ui-monospace,Consolas,monospace;tab-size:2;white-space:pre;overflow:auto}.studio-editor{min-width:0}.studio-editor p strong{overflow-wrap:anywhere}.studio-assets{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:15px;margin-top:22px}.studio-asset{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:10px;min-width:0}.studio-asset img{display:block;width:100%;height:130px;object-fit:contain;margin-bottom:10px}.studio-asset input{width:100%;font-size:11px}.studio-asset small{display:block;font-size:10px;color:var(--muted);overflow-wrap:anywhere;margin-top:7px}.studio-public-page{max-width:1000px;white-space:normal}.studio-public-page p{overflow-wrap:anywhere}
+
+
+/* Atlas layers are real buttons, with selectable map modes and keyboard focus. */
+.atlas-top button.mini-tab{font:inherit;font-size:12px;cursor:pointer;transition:background .15s,border-color .15s}
+.atlas-top button.mini-tab:focus-visible{outline:2px solid #f4d69b;outline-offset:2px}
+.country-shape.selected{stroke:#ffe7aa;stroke-width:4}
+.country-shape.atlas-jurisdiction{stroke:#f4d69b;stroke-width:4;stroke-dasharray:7 3}
+.country-shape.atlas-terrain{fill:transparent!important;stroke:#d4b47d;stroke-width:2}
+#atlas-layer-status{max-width:320px;text-align:right}
+@media(max-width:560px){.atlas-top button.mini-tab{font-size:10px;padding:7px 9px}#atlas-layer-status{text-align:left;max-width:none}}
