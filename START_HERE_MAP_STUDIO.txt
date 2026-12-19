@@ -1,0 +1,54 @@
+SOVARA - MAP STUDIO MINI UPDATE (5 FILES)
+============================================
+
+THIS IS NOT A WHOLE SOVARA REINSTALL.
+Back up the website files first. This ZIP intentionally does NOT contain:
+index.php, install.php, installed.lock, config.php, the MySQL database,
+world.geojson, or the Azgaar source code.
+
+1. Extract the ZIP. Open the GitHub wrapper folder to find TWO directories:
+     public_html
+     sovara_private
+
+2. In Hostinger File Manager, open the site root directory that contains
+   BOTH public_html and sovara_private. DO NOT PUT sovara_private INSIDE
+   public_html. DO NOT upload the full ZIP as a new website.
+
+3. Back up the existing files first. Then copy ONLY these five files to
+   the exact SAME paths in your live website, replacing where necessary:
+
+   public_html/assets/css/admin-console.css
+   sovara_private/admin_console.php
+   sovara_private/views/admin.php
+   sovara_private/views/map_bridge.php
+   sovara_private/views/map_studio.php
+
+   NOTE: map_bridge.php and map_studio.php are TWO DIFFERENT FILES
+   under sovara_private/views. There is no new index.php.
+
+4. Go to https://sovara.gg/index.php?r=admin&tab=map-studio
+   Sign in as the site owner. You should see Map Studio with a
+   large interactive Azgaar editor or a button to open it full-screen.
+
+5. If the editor is blocked in the embedded frame, click the
+   Open Full-Screen Map Editor button. It works independently of the
+   embed. You can still edit states, provinces, burgs, and rivers.
+
+6. Azgaar -> Save is your EDITABLE .map master copy.
+   Azgaar -> Export -> Download Sovara GeoJSON is the outline-only
+   transfer to Sovara. No live province/terrain/burg sync is implemented.
+
+7. The World Atlas importer currently needs the separate existing
+   map bridge back-end (sovara_private/map_bridge.php) plus owner
+   router integration to work. This mini update does NOT install that
+   back-end. DO NOT assume the full map importer is present in your
+   working website. Do not test live publishing until separately verified.
+
+8. If the admin page breaks, replace the same files from your
+   backups. DO NOT delete installed.lock or change your DB settings.
+
+GitHub CI PHP checks passed on development branch. This is not
+a verified Hostinger deployment. There is no automatic sync.
+
+This patch adds Map Studio ACCESS in the admin panel. Native province
+data management remains future development.

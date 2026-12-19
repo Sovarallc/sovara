@@ -16,6 +16,7 @@ $atlasNations=all_rows('SELECT id,name,is_founder FROM nations ORDER BY is_found
 <div class="two-col">
 <section class="panel form-panel">
   <div class="panel-title"><?=icon('globe')?><h2>Import Azgaar geography safely</h2></div>
+  <p><a class="btn outline" href="<?=e(route_url('admin',['tab'=>'map-studio']))?>">Open Map Studio: Edit provinces and settlements <?=icon('arrow',16)?></a></p>
   <p>Upload the <strong>Download Sovara GeoJSON</strong> file exported from your Azgaar fork. Uploading creates a <strong>private draft</strong>, not a public map replacement.</p>
   <form method="post" enctype="multipart/form-data" class="stack">
     <?=csrf_field().form_action('owner-map-upload')?>

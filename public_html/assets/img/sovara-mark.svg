@@ -1,9 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="Sovara emblem placeholder">
- <g fill="none" stroke="#dbb66c" stroke-linecap="round" stroke-linejoin="round">
-  <circle cx="50" cy="52" r="29" stroke-width="3"/><ellipse cx="50" cy="52" rx="12" ry="29" stroke-width="2"/>
-  <path d="M21 52h58M26 37h48M26 67h48" stroke-width="2"/>
-  <path d="M19 72c-12-11-13-27-9-40M23 77c-13-6-17-16-19-22M81 72c12-11 13-27 9-40M77 77c13-6 17-16 19-22" stroke-width="2"/>
-  <path d="M37 18l3-8 10 6 10-6 3 8v8H37z" fill="#dbb66c" stroke="none"/>
-  <path d="M40 17h20" stroke="#061626" stroke-width="2"/>
- </g>
-</svg>
