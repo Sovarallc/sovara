@@ -5,6 +5,31 @@ require_once APP_PRIVATE . '/studio.php';
 require_once APP_PRIVATE . '/admin_console.php';
 require_once APP_PRIVATE . '/map_bridge.php';
 
+// Public, read-only metadata used by World Atlas. No private player data or admin controls.
+if (($_GET['r'] ?? '') === 'atlas-nations' && ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET') {
+    header('Content-Type: application/json; charset=utf-8');
+    header('Cache-Control: no-store');
+    try {
+        $nations=all_rows('SELECT n.id,n.name,n.government_type,n.capital,n.acreage,n.npc_population,n.peace_mode,n.is_founder,n.description,COUNT(c.id) AS citizens FROM nations n LEFT JOIN citizenships c ON c.nation_id=n.id GROUP BY n.id ORDER BY n.id');
+        $result=[];
+        foreach($nations as $n) {
+            $result[]=[
+                'id'=>(int)$n['id'],'name'=>(string)$n['name'],
+                'government_type'=>(string)$n['government_type'],
+                'capital'=>(string)$n['capital'],'acres'=>(int)$n['acreage'],
+                'npc_population'=>(int)$n['npc_population'],'citizens'=>(int)$n['citizens'],
+                'peace_mode'=>(bool)$n['peace_mode'],'is_founder'=>(bool)$n['is_founder'],
+                'description'=>uslice((string)($n['description']??''),600)
+            ];
+        }
+        echo json_encode(['nations'=>$result],JSON_UNESCAPED_UNICODE|JSON_THROW_ON_ERROR);
+    } catch(Throwable $e) {
+        error_log('[Sovara Atlas metadata] '.$e->getMessage());
+        http_response_code(503);
+        echo '{"error":"Nation records temporarily unavailable"}';
+    }
+    exit;
+}
 $route=(string)($_GET['r']??'home');
 if(!preg_match('/^[a-z-]{1,35}$/',$route))$route='not-found';
 $user=current_user();
