@@ -18,6 +18,7 @@ function console_groups(): array {
         'WORLD MANAGEMENT' => [
             'nation'=>['Founding Nation','crown'],
             'map'=>['World Atlas','globe'],
+            'map-studio'=>['Map Studio','globe'],
             'laws'=>['Legislation','scroll'],
             'news'=>['Newsroom','file'],
         ],
