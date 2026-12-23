@@ -81,6 +81,7 @@ function atlas_validate(string $json, bool $live=false): array {
             $acres=$inputProps['acres']??null;
             if(is_int($acres) && $acres>=0) $props['acres']=$acres;
         }
+        if(array_key_exists('provinces',$inputProps)) $props['provinces']=atlas_validate_provinces($inputProps['provinces'],$props['source_state_id']??null,$props['nation_id']??null);
         $features[]=[
             'type'=>'Feature','properties'=>$props,
             'geometry'=>['type'=>$type,'coordinates'=>$type==='Polygon'?$normalized[0]:$normalized]
@@ -173,11 +174,14 @@ function atlas_merge_selected(array $live,array $selected,array $nation,int $rep
         if(!$founder && $existingId===0 && $isFounderRegion($previous)) {
             throw new RuntimeException('Founding land cannot be replaced by another nation.');
         }
+        if (array_key_exists('provinces',$selected['properties']) && (($selected['properties']['source_state_id']??null) !== ($previous['source_state_id']??null) || $selected['geometry'] != $features[$replaceIndex]['geometry'])) throw new RuntimeException('Province import must match the existing country source and geometry.');
+        if (array_key_exists('provinces',$selected['properties'])) $selected['geometry']=$features[$replaceIndex]['geometry'];
     }
     $props=$selected['properties'];
     $props['name']=(string)$nation['name'];
     $props['nation']=(string)$nation['name'];
     $props['nation_id']=$nationId;
+    if (array_key_exists('provinces',$props)) $props['provinces']=atlas_validate_provinces($props['provinces'],$props['source_state_id']??null,$nationId);
     $props['acres']=(int)$nation['acreage'];
     $props['government']=(string)$nation['government_type'];
     $props['capital']=(string)$nation['capital'];
@@ -274,4 +278,30 @@ function atlas_handle(string $action,array $owner): never {
         flash('Atlas change rejected: '.$error->getMessage(),'error');
     }
     redirect('admin',['tab'=>'map']);
+}
+function atlas_validate_provinces(mixed $items,mixed $source,mixed $nationId): array {
+    if(!is_array($items) || !array_is_list($items) || count($items)>500) throw new RuntimeException('Invalid province list.');
+    if(!is_int($source) || $source<1) throw new RuntimeException('Province parent source state is missing.');
+    $result=[];$seen=[];
+    foreach($items as $item) {
+        if(!is_array($item) || !is_array($item['properties']??null)) throw new RuntimeException('Invalid province feature.');
+        $p=$item['properties'];$id=$p['source_province_id']??null;
+        if(array_key_exists('provinces',$p)) throw new RuntimeException('Nested provinces are not allowed.');
+        if(!is_int($id) || $id<1 || $id>=1000000 || isset($seen[$id])) throw new RuntimeException('Invalid or duplicate province ID.');
+        if(($p['source_state_id']??null)!==$source) throw new RuntimeException('Province parent state does not match.');
+        $seen[$id]=true;
+        $json=json_encode(['type'=>'FeatureCollection','features'=>[$item]],JSON_THROW_ON_ERROR);
+        $clean=atlas_validate($json,false)['features'][0];
+        $clean['properties']['source_province_id']=$id;
+        $point=$p['label_point']??null;
+        if($point!==null) {
+            if(!is_array($point) || !array_is_list($point) || count($point)!==2 || !is_numeric($point[0]) || !is_numeric($point[1])) throw new RuntimeException('Invalid province label point.');
+            $x=(float)$point[0];$y=(float)$point[1];
+            if(!is_finite($x) || !is_finite($y) || abs($x)>100000 || abs($y)>100000) throw new RuntimeException('Province label point outside bounds.');
+            $clean['properties']['label_point']=[$x,$y];
+        }
+        if($nationId!==null) $clean['properties']['nation_id']=$nationId;
+        $result[]=$clean;
+    }
+    return $result;
 }
